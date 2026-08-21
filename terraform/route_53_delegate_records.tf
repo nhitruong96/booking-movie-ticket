@@ -10,10 +10,17 @@ provider "aws" {
   secret_key = try(data.vault_generic_secret.aws_delegation_creds.data["secret_key"], null)
 }
 
+# 2026-08-21: moved onto the levantine.io umbrella -- nhitruong.com is no
+# longer owned/renewed (confirmed: no such zone exists in this AWS
+# account). Also fixes the record name itself: this was previously
+# "bmt.nhitruong.com" (an abbreviation), but what's actually live is
+# "booking-movie-ticket.levantine.io" (VIRTUAL_HOST in the ansible repo's
+# group_vars/VMWareDockerHosts, matching the container/ECR repo name) --
+# matches the pattern already used by thisper/processMining.
 resource "aws_route53_record" "configure_delegate_record" {
   provider = aws.delegate
-  zone_id = var.nhitruong_com_hosted_zone_id
-  name    = "bmt.nhitruong.com"
+  zone_id = var.levantine_io_hosted_zone_id
+  name    = "booking-movie-ticket.levantine.io"
   type    = "A"
   ttl     = 300
   records = [data.aws_instance.bastion_instance.public_ip]
